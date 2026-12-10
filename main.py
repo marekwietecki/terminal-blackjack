@@ -18,7 +18,6 @@ def create_deck(colors, values):
             deck.append(card)
     return deck
 
-
 def shuffle_deck(deck):
     random.shuffle(deck)
     return deck
@@ -46,11 +45,7 @@ def card_reveal_info(player_cards, croupier_cards, player_score):
     return f"U have: {player_cards[0]}, {player_cards[1]} ({player_score}); and the croupier has: {croupier_cards[0]} and _"
 
 def croupier_second_card_reveal_info(croupier_second_card, croupier_score):
-    if croupier_score < 17:
-        return f"Second croupier card is {croupier_second_card} and his score is {croupier_score} and he is getting another card"
-    else:
-        return f"Second croupier card is {croupier_second_card} and his score is {croupier_score} and he is staying"
-
+    return f"Croupier's second card is {croupier_second_card} and his score is {croupier_score}"
 
 def croupier_decision(croupier_score):
     decision = None
@@ -60,7 +55,6 @@ def croupier_decision(croupier_score):
         decision = "draw"
 
     return decision
-
 
 def card_recognition(x, card):
     return re.search(x, card)
@@ -110,17 +104,9 @@ def score_count(cards):
 
     return hand_value
 
-
-
 def extra_draw(deck):
     extra_card = draw_card(deck)
     return extra_card
-
-# def summary_count(player_score, extra_card):
-#     extra_list = []
-#     extra_list.append(extra_card)
-#     player_score = player_score + score_count(extra_list)
-#     return player_score
 
 def result(player_final_score, croupier_final_score):
     if player_final_score > 21:
@@ -144,28 +130,29 @@ while play_again == "yes" or play_again == "y" or play_again == "Yes" or play_ag
     deck = create_deck(colors, values)
     deck = shuffle_deck(deck)
 
-    print("Let's play Blackjack! 🎰")
-    if(len(deck)==52):
-        print("We have correct deck containing of 52 cards of 4 colours and 13 values 🃏")
-        # print(create_deck(colors, values))
-    else: 
-        print("You have lost some cards! Check your deck once again!")
+    print("Let's play some Blackjack! 🎰")
+    # if(len(deck)==52):
+    #     print("We have correct deck containing of 52 cards of 4 colours and 13 values 🃏")
+    #     # print(create_deck(colors, values))
+    # else: 
+    #     print("You have lost some cards! Check your deck once again!")
 
-    print("---")
     print("Cards have been shuffled 🔀")
+    print("----------------------------------------")
+    print("")
+
     # print(shuffled_deck(deck))
     player_cards, croupier_cards, player_score, croupier_score = card_reveal(deck)
 
-
     print(card_reveal_info(player_cards, croupier_cards, player_score))
-    print("---")
+
     print("Stay or Draw? 🤔")
     player_decision = ""
     while player_score < 21 and player_decision != "s":
         player_decision = input("Type s to STAY and d to DRAW: ")
         # print(player_decision)
         if player_decision == "s":
-            print_string = f"Your final score is {player_score}"
+            print_string = f"Your final score is: {player_score}"
             print(print_string)
         elif player_decision == "d":
             new_card = extra_draw(deck)
@@ -175,6 +162,9 @@ while play_again == "yes" or play_again == "y" or play_again == "Yes" or play_ag
             print(print_string)
         else:
             print("Invalid input. Try again.")
+    
+    print("----------------------------------------")
+    print("")
 
     print(croupier_second_card_reveal_info(croupier_cards[1], croupier_score))
 
@@ -184,8 +174,12 @@ while play_again == "yes" or play_again == "y" or play_again == "Yes" or play_ag
             croupier_extra_card = draw_card(deck)
             croupier_cards.append(croupier_extra_card)
             croupier_score = score_count(croupier_cards)
+            print(f"Croupier decision: {croupier_decision_data}")
         print(f"His cards are now: {croupier_cards}")
-        print(f"Now croupier score is: {croupier_score}")
+        print(f"Croupier score is: {croupier_score}")
+
+    print("----------------------------------------")
+    print("")
 
     # print(player_score)
     # print(croupier_score)
@@ -193,7 +187,9 @@ while play_again == "yes" or play_again == "y" or play_again == "Yes" or play_ag
 
     play_again = input("Are we playing one more time? Type yes or no: ")
     if play_again == "yes" or play_again == "y" or play_again == "Yes" or play_again == "YES":
-        print("Shuffling the deck for the next round")
+        # print("Shuffling the deck for the next round")
+        print("----------------------------------------")
+        print("")
     else:
         print("See you again my friend!")
         print(f"Your balance is x. Go back tommorow for a fresh free bet!")
