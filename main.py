@@ -1,15 +1,12 @@
 #we are making tale of cards
 import random
-#♥️ ♣️ ♠️ ♦️
-#
-colors = ["♥️", "♦️", "♣️", "♠️"]
+import re
+# ♥️ ♣️ ♠️ ♦️  
+# ♦︎ ♥︎ ♠ ♣
+colors = [" ♥︎", " ♦︎", " ♣", " ♠"]
 # values = {"2": 2, "3": 3,"4": 4,"5": 5,"6": 6,"7": 7,"8": 8,"9": 9,"10": 10,"W": 10, "Q": 10,"K": 10,"A": 11}
 values = ["2","3","4","5","6","7","8","9","10","W","Q","K", "A"]
 
-# player_first_card = None
-# player_second_card = None
-# croupier_first_card = None
-# croupier_second_card = None
 player_score = 0
 croupier_score = 0
 
@@ -35,20 +32,26 @@ def card_reveal(deck, player_score, croupier_score):
     croupier_first_card = draw_card(deck)
     player_second_card = draw_card(deck)
     croupier_second_card = draw_card(deck)
-    player_score = score_count(player_first_card, player_score)
-    player_score = player_score + score_count(player_second_card, player_score)
-    croupier_score = score_count(croupier_first_card, croupier_score)
-    croupier_score = croupier_score + score_count(croupier_second_card, croupier_score)
+    player_cards = [player_first_card, player_second_card]
+    croupier_cards = [croupier_first_card, croupier_second_card]
 
-    return player_first_card, player_second_card, croupier_first_card, croupier_second_card, player_score, croupier_score
+    
+    player_score = score_count(player_cards)
+    croupier_score = score_count(croupier_cards)
+
+    return player_cards, croupier_cards, player_score, croupier_score
     # return f"U have: {user_first}, {user_second} -> {player_score}; and the croupier has: {croupier_first} and _"
 
-def card_reveal_info(player_first_card, player_second_card, croupier_first_card, player_score):
+def card_reveal_info(player_cards, croupier_cards, player_score):
 
-    return f"U have: {player_first_card}, {player_second_card} ({player_score}); and the croupier has: {croupier_first_card} and _"
+    return f"U have: {player_cards[0]}, {player_cards[1]} ({player_score}); and the croupier has: {croupier_cards[0]} and _"
 
 def croupier_second_card_reveal_info(croupier_second_card, croupier_score):
-    return None
+    if croupier_score <= 17:
+        return f"Second croupier card is {croupier_second_card} and his score is {croupier_score} and he is getting another card"
+    else:
+        return f"Second croupier card is {croupier_second_card} and his score is {croupier_score} and he is staying"
+
 
 def croupier_decision(croupier_score):
     decision = None
@@ -60,57 +63,124 @@ def croupier_decision(croupier_score):
     return decision
 
 
-def score_count(card, value_score):
-    value = 0
-    if "10" in card or "W" in card or "Q" in card or "K" in card:
-        value = 10
-    elif "9" in card:
-        value = 9
-    elif "8" in card:
-        value = 8
-    elif "7" in card:
-        value = 7
-    elif "6" in card:
-        value = 6
-    elif "5" in card:
-        value = 5
-    elif "4" in card:
-        value = 4
-    elif "3" in card:
-        value = 3
-    elif "2" in card:
-        value = 2
-    else:
-        if value_score >= 11:
-            value = 1
+def card_recognition(x, card):
+    return re.search(x, card)
+
+def list_sorting(cards):
+    sorted_cards = []
+    aces = []
+    for card in cards:
+        if card_recognition("A", card):
+            aces.append(card)
         else:
-            value = 11
+            sorted_cards.append(card)
+    sorted_cards.extend(aces)
+    return sorted_cards
 
-    return value
+def score_count(cards):
+    hand_value = 0
+    list_sorting(cards)
+    # while hand_value <= 21:
+    for card in cards:
+        if hand_value >= 11 and card_recognition("A", card):
+            hand_value = hand_value + 1
+        elif card_recognition("A", card):
+            hand_value = hand_value + 11
+        elif card_recognition("10", card) or card_recognition("W", card) or card_recognition("Q", card) or card_recognition("K", card):
+            hand_value = hand_value + 10
+        elif card_recognition("9", card):
+            hand_value = hand_value + 9
+        elif card_recognition("8", card):
+            hand_value = hand_value + 8
+        elif card_recognition("7", card):
+            hand_value = hand_value + 7
+        elif card_recognition("6", card):
+            hand_value = hand_value + 6
+        elif card_recognition("5", card):
+            hand_value = hand_value + 5
+        elif card_recognition("4", card):
+            hand_value = hand_value + 4
+        elif card_recognition("3", card):
+            hand_value = hand_value + 3
+        else:
+            hand_value = hand_value + 2
+
+    return hand_value
 
 
-deck = create_deck(colors, values)
-deck = shuffle_deck(deck)
 
-# 
+def extra_draw(deck):
+    extra_card = draw_card(deck)
+    return extra_card
 
-print("Let's play Blackjack! 🎰")
-if(len(deck)==52):
-    print("We have correct deck containing of 52 cards of 4 colours and 13 values 🃏")
-    # print(create_deck(colors, values))
-else: 
-    print("You have lost some cards! Check your deck once again!")
+def summary_count(player_score, extra_card):
+    extra_list = []
+    extra_list.append(extra_card)
+    player_score = player_score + score_count(extra_list)
+    return player_score
 
-print("---")
-print("Cards have been shuffled 🔀")
-# print(shuffled_deck(deck))
-player_first_card, player_second_card, croupier_first_card, croupier_second_card, player_score, croupier_score = card_reveal(deck, player_score, croupier_score)
+def result(user_final_score, croupier_final_score):
+    if user_final_score > 21:
+        return (f"Your score: {player_score} | Croupier score: {croupier_score} --> Croupier Won!")
+    elif user_final_score == 21 == croupier_final_score:
+        return (f"Your score: {player_score} | Croupier score: {croupier_score} --> Blackjack! You Won! .. But Croupier also has blackjack -> No money for noone.")
+    elif user_final_score == 21:
+            return (f"Your score: {player_score} --> Blackjack! You Won!")
+    elif user_final_score > croupier_final_score:
+        return (f"Your score: {player_score} | Croupier score: {croupier_score} --> You Won!")
+    elif croupier_final_score > user_final_score and croupier_final_score <= 21:
+        return (f"Your score: {player_score} | Croupier score: {croupier_score} --> Croupier Won!")
+    elif user_final_score == croupier_final_score and user_final_score <= 21:
+        return (f"Your score: {player_score} | Croupier score: {croupier_score} --> It's a draw!")
 
-print(card_reveal_info(player_first_card, player_second_card, croupier_first_card, player_score))
-# print(len(deck))
-print("---")
-print("Stay or Draw? 🤔")
-user_decision = input("Print 's' for STAY and 'd' for DRAW: ")
-print(user_decision)
-# if user_decision == "s":
-#     return 
+
+play_again = "yes"
+while play_again == "yes":
+    deck = create_deck(colors, values)
+    deck = shuffle_deck(deck)
+
+    print("Let's play Blackjack! 🎰")
+    if(len(deck)==52):
+        print("We have correct deck containing of 52 cards of 4 colours and 13 values 🃏")
+        # print(create_deck(colors, values))
+    else: 
+        print("You have lost some cards! Check your deck once again!")
+
+    print("---")
+    print("Cards have been shuffled 🔀")
+    # print(shuffled_deck(deck))
+    player_cards, croupier_cards, player_score, croupier_score = card_reveal(deck, player_score, croupier_score)
+
+
+    print(card_reveal_info(player_cards, croupier_cards, player_score))
+    print("---")
+    print("Stay or Draw? 🤔")
+    player_decision = ""
+    while player_score < 21 and player_decision != "s":
+        player_decision = input("Type s to STAY and d to DRAW: ")
+        # print(player_decision)
+        if player_decision == "s":
+            print_string = f"Your final score is {player_score}"
+            print(print_string)
+            print(croupier_second_card_reveal_info(croupier_cards[1], croupier_score))
+            croupier_decision(croupier_score)
+            if croupier_decision == "draw":
+                croupier_cards.append(draw_card(deck))
+                croupier_score = score_count(croupier_cards)
+            print(croupier_score)
+        else:
+            new_card = extra_draw(deck)
+            player_score = summary_count(player_score, new_card)
+            print_string = f"You got {new_card} and now have {player_score}"
+            print(print_string)
+
+    # print(player_score)
+    # print(croupier_score)
+    print(result(player_score, croupier_score))
+
+    play_again = input("Are we playing one more time? Type yes or no: ")
+    if play_again == "yes":
+        print("Shuffling the deck for the next round")
+    else:
+        print("See you again my friend!")
+        print(f"Your balance is x. Go back tommorow for a fresh free bet!")
